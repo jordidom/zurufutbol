@@ -42,6 +42,33 @@
         <button class="btn" id="btnApply">Ver</button>
       </div>
 
+      <!-- Comparador de equipos (Acordeón) -->
+      <div class="compare" style="margin-top:14px;">
+        <button class="btn" id="compareToggle" aria-expanded="false" aria-controls="comparePanel"
+          style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span>Comparador de equipos</span>
+          <span id="compareToggleIcon">＋</span>
+        </button>
+
+        <div id="comparePanel" style="display:none; margin-top:12px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+            <label class="field" style="min-width:240px;">
+              <span>Equipo A</span>
+              <select id="teamASelect"></select>
+            </label>
+
+            <label class="field" style="min-width:240px;">
+              <span>Equipo B</span>
+              <select id="teamBSelect"></select>
+            </label>
+
+            <button class="btn btn--ghost" id="btnCompareSwap" title="Intercambiar">⇄</button>
+          </div>
+
+          <div class="compare__result" id="compareResult" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
       <div class="tableWrap">
         <table class="table" id="standingsTable">
           <thead>

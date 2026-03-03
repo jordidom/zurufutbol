@@ -396,3 +396,10 @@ body{
 .tie:last-child{margin-bottom:0}
 .tie b{font-size:13px}
 .tie span{color:var(--muted); font-size:12px}
+
+#compareToggle{
+  text-align:left;
+}
+#compareToggleIcon{
+  font-weight:900;
+}

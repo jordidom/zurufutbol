@@ -229,6 +229,32 @@ function rowZoneClass(position, totalTeams, zones){
   return "";
 }
 
+function getBadgeForRow(position, totalTeams, zones, compCode){
+  // Podio
+  if (position === 1) return "🥇";
+  if (position === 2) return "🥈";
+  if (position === 3) return "🥉";
+
+  // HYP: ascenso directo
+  if (compCode === "HYP" && zones?.promote && position >= zones.promote[0] && position <= zones.promote[1]) {
+    return "⬆️";
+  }
+
+  // Descenso (según zonas)
+  const inRange = (pos, range) => pos >= range[0] && pos <= range[1];
+  if (zones?.relegation) {
+    if (Array.isArray(zones.relegation) && inRange(position, zones.relegation)) return "🔻";
+    if (zones.relegation === "bottom3" && position > totalTeams - 3) return "🔻";
+  }
+
+  // HYP: descenso
+  if (compCode === "HYP" && zones?.relegation && Array.isArray(zones.relegation) && inRange(position, zones.relegation)) {
+    return "🔻";
+  }
+
+  return "";
+}
+
 function renderStandingsLegend(code){
   const legend = el("#standingsLegend");
   if (!legend) return;
@@ -289,11 +315,13 @@ function renderStandings() {
 
   tbody.innerHTML = state.standings
     .map((r) => {
-      const zoneCls = rowZoneClass(Number(r.position), total, zones);
+      const pos = Number(r.position);
+      const zoneCls = rowZoneClass(pos, total, zones);
+      const badge = getBadgeForRow(pos, total, zones, comp);
 
       return `
         <tr class="${zoneCls}">
-          <td class="pos">${r.position}</td>
+          <td class="pos">${badge ? `${badge} ` : ""}${r.position}</td>
           <td><b>${r.team}</b></td>
           <td><b>${r.points}</b></td>
           <td>${r.played}</td>
@@ -312,6 +340,192 @@ function renderStandings() {
       `;
     })
     .join("");
+}
+
+function safeNum(n) {
+  const x = Number(n);
+  return Number.isFinite(x) ? x : 0;
+}
+
+function getStandingsTeamNames() {
+  return (state.standings || []).map(r => r.team).filter(Boolean);
+}
+
+function fillTeamComparatorSelects() {
+  if (!exists("#teamASelect") || !exists("#teamBSelect")) return;
+
+  const names = getStandingsTeamNames();
+  const a = el("#teamASelect");
+  const b = el("#teamBSelect");
+
+  a.innerHTML = names.map(t => `<option value="${t}">${t}</option>`).join("");
+  b.innerHTML = names.map(t => `<option value="${t}">${t}</option>`).join("");
+
+  // Defaults: primero vs segundo (si existe)
+  if (names.length) a.value = names[0];
+  if (names.length > 1) b.value = names[1];
+}
+
+function updateCompareToggleTitle() {
+  if (!exists("#compareToggle") || !exists("#teamASelect") || !exists("#teamBSelect")) return;
+
+  const toggle = el("#compareToggle");
+  const icon = exists("#compareToggleIcon") ? el("#compareToggleIcon") : null;
+
+  const teamA = el("#teamASelect").value;
+  const teamB = el("#teamBSelect").value;
+
+  const isOpen = toggle.getAttribute("aria-expanded") === "true";
+
+  // Si está cerrado → mostrar equipos
+  if (!isOpen && teamA && teamB) {
+    toggle.innerHTML = `
+      <span>Comparador: <b>${teamA}</b> vs <b>${teamB}</b></span>
+      <span id="compareToggleIcon">＋</span>
+    `;
+  } else {
+    toggle.innerHTML = `
+      <span>Comparador de equipos</span>
+      <span id="compareToggleIcon">${isOpen ? "－" : "＋"}</span>
+    `;
+  }
+}
+
+function getTeamRow(teamName) {
+  const t = (teamName || "").toLowerCase();
+  return (state.standings || []).find(r => (r.team || "").toLowerCase() === t);
+}
+
+function compareTeams(teamA, teamB) {
+  const A = getTeamRow(teamA);
+  const B = getTeamRow(teamB);
+  return { A, B };
+}
+
+function metricWinner(a, b) {
+  // devuelve "A" si a>b, "B" si b>a, "" si empate
+  if (a > b) return "A";
+  if (b > a) return "B";
+  return "";
+}
+
+function compareRow(label, aVal, bVal, higherIsBetter = true) {
+  const a = safeNum(aVal);
+  const b = safeNum(bVal);
+  const w = higherIsBetter ? metricWinner(a, b) : metricWinner(b, a);
+
+  const aStrong = w === "A" ? `style="color:var(--text); font-weight:800;"` : `style="color:var(--muted)"`
+  const bStrong = w === "B" ? `style="color:var(--text); font-weight:800;"` : `style="color:var(--muted)"`
+
+  return `
+    <div style="display:grid; grid-template-columns: 1fr 160px 1fr; gap:10px; align-items:center; padding:10px; border:1px solid var(--line); border-radius:14px; background: rgba(255,255,255,.03);">
+      <div ${aStrong}>${a}</div>
+      <div style="text-align:center; color:var(--muted); font-size:12px;">${label}</div>
+      <div ${bStrong} style="text-align:right">${b}</div>
+    </div>
+  `;
+}
+
+function renderCompareResult(teamA, teamB) {
+  if (!exists("#compareResult")) return;
+
+  const box = el("#compareResult");
+  const { A, B } = compareTeams(teamA, teamB);
+
+  if (!A || !B) {
+    box.innerHTML = `<div class="hint">Selecciona dos equipos válidos.</div>`;
+    return;
+  }
+
+  const header = `
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div>
+        <b>${A.team}</b> <span style="color:var(--muted)">(#${A.position})</span>
+        <span style="color:var(--muted)">vs</span>
+        <b>${B.team}</b> <span style="color:var(--muted)">(#${B.position})</span>
+      </div>
+      <span class="chip">PTS: ${A.points} - ${B.points}</span>
+    </div>
+  `;
+
+  // Métricas básicas
+  const rows = [
+    compareRow("Puntos", A.points, B.points, true),
+    compareRow("PJ", A.played, B.played, true),
+    compareRow("Victorias", A.won, B.won, true),
+    compareRow("Empates", A.draw, B.draw, true),
+    compareRow("Derrotas (menos mejor)", A.lost, B.lost, false),
+    compareRow("Goles a favor", A.gf, B.gf, true),
+    compareRow("Goles en contra (menos mejor)", A.ga, B.ga, false),
+    compareRow("Diferencia", A.gd, B.gd, true),
+  ].join(`<div style="height:10px"></div>`);
+
+  box.innerHTML = `
+    <div class="newsItem" style="cursor:default;">
+      ${header}
+      <div style="display:grid; gap:10px;">
+        ${rows}
+      </div>
+    </div>
+  `;
+}
+
+function bindComparator() {
+  if (!exists("#compareToggle") || !exists("#comparePanel")) return;
+
+  const toggle = el("#compareToggle");
+  const panel = el("#comparePanel");
+
+  const setOpen = (isOpen) => {
+    panel.style.display = isOpen ? "block" : "none";
+    toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+
+    // Render si se abre
+    if (isOpen && exists("#teamASelect") && exists("#teamBSelect")) {
+      renderCompareResult(el("#teamASelect").value, el("#teamBSelect").value);
+    }
+
+    updateCompareToggleTitle();
+  };
+
+  // Estado inicial cerrado
+  setOpen(false);
+
+  toggle.onclick = () => {
+    const isOpen = toggle.getAttribute("aria-expanded") === "true";
+    setOpen(!isOpen);
+  };
+
+  // Swap
+  if (exists("#btnCompareSwap")) {
+    el("#btnCompareSwap").onclick = () => {
+      const a = el("#teamASelect");
+      const b = el("#teamBSelect");
+      const tmp = a.value;
+      a.value = b.value;
+      b.value = tmp;
+
+      renderCompareResult(a.value, b.value);
+      updateCompareToggleTitle();
+    };
+  }
+
+  // Cambio automático
+  if (exists("#teamASelect") && exists("#teamBSelect")) {
+    el("#teamASelect").onchange = () => {
+      if (toggle.getAttribute("aria-expanded") === "true") {
+        renderCompareResult(el("#teamASelect").value, el("#teamBSelect").value);
+      }
+      updateCompareToggleTitle();
+    };
+
+    el("#teamBSelect").onchange = () => {
+      if (toggle.getAttribute("aria-expanded") === "true") {
+        renderCompareResult(el("#teamASelect").value, el("#teamBSelect").value);
+      }
+      updateCompareToggleTitle();
+    };
+  }
 }
 
 function euZoneClass(pos, zones){
@@ -525,6 +739,11 @@ async function loadAll() {
   renderFeatured();
   renderMatches();
   renderStandings();
+
+  fillTeamComparatorSelects();
+  bindComparator();
+  updateCompareToggleTitle();
+  
   renderEuropean();
   renderNews();
 }
@@ -554,6 +773,7 @@ function bindUI() {
       state.filters.matchday = exists("#matchdayInput") ? el("#matchdayInput").value : "";
 
       state.standings = state.standingsByCompetition[state.filters.competition] || [];
+      fillTeamComparatorSelects();
 
       renderMatches();
       renderStandings();
@@ -574,6 +794,7 @@ function bindUI() {
       if (exists("#matchdayInput")) el("#matchdayInput").value = "";
 
       state.standings = state.standingsByCompetition[state.filters.competition] || [];
+      fillTeamComparatorSelects();
 
       renderMatches();
       renderStandings();
