@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ResultadosFútbol | Partidos</title>
+  <link rel="stylesheet" href="static/css/styles.css" />
+</head>
+
+<body>
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="container topbar__row">
+      <a class="brand" href="index.html">
+        <span class="brand__badge">ZF</span>
+        <span class="brand__text">ZuruFútbol</span>
+      </a>
+
+      <nav class="nav">
+        <a class="nav__link is-active" href="index.html">Partidos</a>
+        <a class="nav__link" href="clasificacion.html">Clasificación</a>
+        <a class="nav__link" href="europeas.html">Competiciones europeas</a>
+      </nav>
+
+      <button class="btn btn--ghost" id="btnTheme" title="Cambiar tema">🌓</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <h1>Resultados y calendario</h1>
+        <p>Filtra por competición, equipo o jornada y revisa los partidos.</p>
+
+        <div class="hero__filters">
+          <label class="field">
+            <span>Competición</span>
+            <select id="competitionSelect"></select>
+          </label>
+
+          <label class="field">
+            <span>Equipo</span>
+            <input id="teamInput" placeholder="Ej: Mallorca, Osasuna..." />
+          </label>
+
+          <label class="field">
+            <span>Jornada</span>
+            <input id="matchdayInput" type="number" min="1" placeholder="Ej: 27" />
+          </label>
+
+          <button class="btn" id="btnApply">Aplicar filtros</button>
+          <button class="btn btn--ghost" id="btnReset">Reset</button>
+        </div>
+      </div>
+
+      <!-- Destacados -->
+      <div class="featured" aria-label="Destacados">
+        <div class="featured__header">
+          <h2>Destacados</h2>
+          <div class="featured__dots" id="featuredDots"></div>
+        </div>
+
+        <div class="featured__viewport">
+          <div class="featured__track" id="featuredTrack"></div>
+        </div>
+
+        <div class="featured__actions">
+          <button class="btn btn--ghost" id="featuredPrev">←</button>
+          <button class="btn btn--ghost" id="featuredNext">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTIDOS -->
+  <main class="container">
+    <section class="section" id="partidos">
+      <div class="section__head">
+        <h2>Partidos</h2>
+        <div class="section__meta" id="matchesMeta"></div>
+      </div>
+
+      <div class="cards" id="matchesGrid"></div>
+    </section>
+
+    <!-- NOTICIAS -->
+    <section class="section" id="noticias">
+      <div class="section__head">
+        <h2>Noticias</h2>
+        <div class="section__meta">Últimas novedades</div>
+      </div>
+
+      <div class="news" id="newsList"></div>
+    </section>
+  </main>
+
+  <!-- MODAL (por si lo usas luego) -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close="1"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-label="Match Center">
+      <div class="modal__head">
+        <h3 id="modalTitle">Match Center</h3>
+        <button class="btn btn--ghost" data-close="1">✕</button>
+      </div>
+      <div class="modal__body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer__row">
+      <span>© <span id="year"></span> ResultadosFútbol</span>
+      <span class="footer__muted">Demo HTML/CSS/JS (frontend puro)</span>
+    </div>
+  </footer>
+
+  <script src="static/js/app.js"></script>
+</body>
+</html>

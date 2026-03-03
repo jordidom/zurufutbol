@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ResultadosFútbol | Competiciones europeas</title>
+  <link rel="stylesheet" href="static/css/styles.css" />
+</head>
+
+<body>
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="container topbar__row">
+      <a class="brand" href="index.html">
+        <span class="brand__badge">ZF</span>
+        <span class="brand__text">ZuruFútbol</span>
+      </a>
+
+      <nav class="nav">
+        <a class="nav__link" href="index.html">Partidos</a>
+        <a class="nav__link" href="clasificacion.html">Clasificación</a>
+        <a class="nav__link is-active" href="europeas.html">Competiciones europeas</a>
+      </nav>
+
+      <button class="btn btn--ghost" id="btnTheme" title="Cambiar tema">🌓</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section__head">
+        <h2>Competiciones europeas</h2>
+        <div class="section__meta" id="euMeta"></div>
+      </div>
+
+      <!-- Selector -->
+      <div style="margin-top:12px; display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+        <label class="field" style="min-width:260px;">
+          <span>Competición</span>
+          <select id="euCompetitionSelect">
+            <option value="UCL">UEFA Champions League</option>
+            <option value="UEL">UEFA Europa League</option>
+            <option value="UECL">UEFA Conference League</option>
+          </select>
+        </label>
+
+        <button class="btn" id="btnEuApply">Ver</button>
+      </div>
+
+      <!-- Clasificación -->
+      <div class="tableWrap" style="margin-top:14px;">
+        <table class="table" id="euStandingsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Club</th>
+              <th>PTS</th>
+              <th>PJ</th>
+              <th>PG</th>
+              <th>PE</th>
+              <th>PP</th>
+              <th>GF</th>
+              <th>GC</th>
+              <th>DG</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="legend" id="euLegend"></div>
+
+      <!-- Playoffs -->
+      <div class="section" style="padding-top:18px;">
+        <div class="section__head">
+          <h2>Playoffs</h2>
+          <div class="section__meta">Eliminatorias</div>
+        </div>
+
+        <div class="playoffs" id="euPlayoffs"></div>
+      </div>
+
+      <p class="hint">Los datos son demo local. Puedes editarlos en <b>data.json</b>.</p>
+    </section>
+  </main>
+
+  <!-- Modal (reutilizas el mismo) -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close="1"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-label="Detalle">
+      <div class="modal__head">
+        <h3 id="modalTitle">Detalle</h3>
+        <button class="btn btn--ghost" data-close="1">✕</button>
+      </div>
+      <div class="modal__body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer__row">
+      <span>© <span id="year"></span> ResultadosFútbol</span>
+      <span class="footer__muted">Demo HTML/CSS/JS (frontend puro)</span>
+    </div>
+  </footer>
+
+  <script src="static/js/app.js"></script>
+</body>
+</html>

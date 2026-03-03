@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ResultadosFútbol | Clasificación</title>
+  <link rel="stylesheet" href="static/css/styles.css" />
+</head>
+
+<body>
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="container topbar__row">
+      <a class="brand" href="index.html">
+        <span class="brand__badge">ZF</span>
+        <span class="brand__text">ZuruFútbol</span>
+      </a>
+
+      <nav class="nav">
+        <a class="nav__link" href="index.html">Partidos</a>
+        <a class="nav__link is-active" href="clasificacion.html">Clasificación</a>
+        <a class="nav__link" href="europeas.html">Competiciones europeas</a>
+      </nav>
+
+      <button class="btn btn--ghost" id="btnTheme" title="Cambiar tema">🌓</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section" id="clasificacion">
+      <div class="section__head">
+        <h2>Clasificación</h2>
+        <div class="section__meta" id="standingsMeta"></div>
+      </div>
+
+      <!-- Selector de competición (por si quieres ver PD/PL aquí también) -->
+      <div style="margin-top:12px; display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+        <label class="field" style="min-width:220px;">
+          <span>Competición</span>
+          <select id="competitionSelect"></select>
+        </label>
+        <button class="btn" id="btnApply">Ver</button>
+      </div>
+
+      <div class="tableWrap">
+        <table class="table" id="standingsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Club</th>
+              <th>PTS</th>
+              <th>PJ</th>
+              <th>PG</th>
+              <th>PE</th>
+              <th>PP</th>
+              <th>GF</th>
+              <th>GC</th>
+              <th>DG</th>
+              <th>Racha</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- (si ya añadiste leyenda de Champions/Europa/Descenso, déjala) -->
+      <div class="legend" id="standingsLegend"></div>
+
+      <p class="hint">La tabla se actualiza según la competición seleccionada.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__row">
+      <span>© <span id="year"></span> ResultadosFútbol</span>
+      <span class="footer__muted">Demo HTML/CSS/JS (frontend puro)</span>
+    </div>
+  </footer>
+
+  <script src="static/js/app.js"></script>
+</body>
+</html>
